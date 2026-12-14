@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>袁熙 · 个人主页</title>
+
+  <style>
+    /* =========================================================
+       1. 全局变量与基础样式
+       —— 主色、文字色、圆角、页面宽度都在这里统一修改
+       ========================================================= */
+    :root {
+      --primary: #3B82F6;          /* 主色 */
+      --primary-dark: #2563EB;     /* 主色深一档（hover） */
+      --text: #1F2937;             /* 正文 */
+      --muted: #6B7280;            /* 次要文字 */
+      --bg: #FFFFFF;               /* 白色背景 */
+      --bg-soft: #F7F9FC;          /* 浅灰蓝分区背景 */
+      --surface-neutral: #F1F5F9;  /* 中性浅灰：引用块 / 标签 / 图标底色 */
+      --border: #E5EAF2;           /* 浅边框（用于分隔线、导航） */
+      --radius: 12px;              /* 卡片圆角 */
+      --card-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 10px 30px rgba(16, 24, 40, .07);
+      --card-shadow-hover: 0 14px 34px rgba(59, 130, 246, .16), 0 4px 10px rgba(16, 24, 40, .06);
+      --nav-h: 64px;               /* 顶部导航高度 */
+      --maxw: 1120px;              /* 内容最大宽度 */
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+                   "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    ul { list-style: none; }
+
+    a:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    .container {
+      max-width: var(--maxw);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* 每个板块的通用留白 + 锚点偏移（避免被固定导航挡住） */
+    section {
+      padding: 88px 0;
+      scroll-margin-top: calc(var(--nav-h) + 8px);
+    }
+    .section--soft { background: var(--bg-soft); }
+    /* 兴趣爱好 / 学习路径用更紧凑的上下留白 */
+    .section--compact { padding: 72px 0; }
+
+    /* =========================================================
+       2. 通用组件：章节标题 / 卡片 / 按钮
+       ========================================================= */
+    /* 章节标题：左侧蓝色竖线 */
+    .section-head { margin-bottom: 40px; }
+    .section-head h2 {
+      position: relative;
+      padding-left: 16px;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: .3px;
+      line-height: 1.4;
+    }
+    .section-head h2::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 4px;
+      height: 24px;
+      border-radius: 2px;
+      background: var(--primary);
+    }
+    .section-head p {
+      margin-top: 8px;
+      padding-left: 16px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    /* 卡片：12px 圆角，只用阴影做层次（不再叠加边框），hover 轻微上浮 */
+    .card {
+      background: #fff;
+      border-radius: var(--radius);
+      box-shadow: var(--card-shadow);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--card-shadow-hover);
+    }
+
+    /* 按钮 */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 46px;
+      padding: 0 24px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      transition: transform .2s ease, background .2s ease, color .2s ease,
+                  box-shadow .2s ease, border-color .2s ease;
+    }
+    .btn-primary {
+      color: #fff;
+      background: var(--primary);
+      box-shadow: 0 6px 16px rgba(59, 130, 246, .24);
+    }
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(59, 130, 246, .3);
+    }
+    .btn-ghost {
+      color: var(--text);
+      background: #fff;
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover {
+      color: var(--primary);
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(59, 130, 246, .12);
+    }
+
+    /* =========================================================
+       3. 固定顶部导航
+       ========================================================= */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-h);
+      z-index: 100;
+      background: rgba(255, 255, 255, .88);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: var(--maxw);
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: .5px;
+      white-space: nowrap;
+    }
+    .logo::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;          /* 手机端可横向滑动，避免换行挤压 */
+      scrollbar-width: none;
+    }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-links a {
+      position: relative;
+      padding: 8px 14px;
+      font-size: 15px;
+      color: var(--muted);
+      border-radius: 8px;
+      white-space: nowrap;
+      transition: color .2s ease, background .2s ease;
+    }
+    .nav-links a:hover {
+      color: var(--text);
+      background: rgba(59, 130, 246, .06);
+    }
+    /* 当前区块高亮的底部下划线 */
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 4px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--primary);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .25s ease;
+    }
+    .nav-links a.active {
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .nav-links a.active::after { transform: scaleX(1); }
+
+    /* =========================================================
+       4. 首屏 Hero
+       ========================================================= */
+    .hero {
+      padding: calc(var(--nav-h) + 80px) 0 96px;
+      background: radial-gradient(1200px 420px at 50% -120px, #EFF6FF 0%, #FFFFFF 72%);
+    }
+    /* 桌面端：左文右头像的两栏布局 */
+    .hero-inner {
+      max-width: var(--maxw);
+      margin: 0 auto;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 48px;
+      align-items: center;
+      text-align: left;
+    }
+    .hero-text {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .hero-visual {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /* 头像占位：纯 CSS 画的圆 + 「袁」字
+       以后有图片时，把下面这个 div 整体换成：
+       <img class="avatar" src="./images/avatar.png" alt="袁熙的头像" /> */
+    .avatar {
+      width: 176px;
+      height: 176px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 64px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: linear-gradient(135deg, #F3F8FF, #DBEAFE);
+      border: 4px solid #fff;
+      box-shadow: 0 16px 40px rgba(59, 130, 246, .2);
+      user-select: none;
+    }
+    .hero h1 {
+      font-size: clamp(34px, 5vw, 46px);
+      line-height: 1.25;
+      letter-spacing: 1px;
+    }
+    .hero .identity { font-size: 17px; color: var(--muted); }
+    .hero .hero-meta { font-size: 14.5px; color: var(--muted); }
+    .hero .tagline { font-size: 17px; color: var(--text); max-width: 520px; }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    /* =========================================================
+       5. 关于我
+       ========================================================= */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    .about-text p { font-size: 16px; margin-bottom: 16px; }
+    .about-text p:last-child { margin-bottom: 0; }
+
+    /* 香农公式引用块：中性浅灰底，公式单独一行居中 */
+    .quote {
+      margin-top: 22px;
+      padding: 20px 22px;
+      background: var(--surface-neutral);
+      border-left: 3px solid var(--primary);
+      border-radius: 0 10px 10px 0;
+      color: #334155;
+      font-size: 15px;
+    }
+    .quote p { margin: 0; }
+    .formula {
+      display: block;
+      width: 100%;
+      margin: 12px 0;
+      padding: 16px 20px;
+      text-align: center;
+      font-family: "Cambria Math", Georgia, "Times New Roman", serif;
+      font-size: 18px;
+      color: var(--primary-dark);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+
+    .info-card { padding: 26px; }
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 15px;
+    }
+    .info-row:last-of-type { border-bottom: none; padding-bottom: 0; }
+    .info-row .k { color: var(--muted); }
+    .info-row .v { font-weight: 600; }
+
+    /* 当前方向标签（只保留 Web 开发） */
+    .direction {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 18px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, .1);
+      color: var(--primary-dark);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .direction::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    /* =========================================================
+       6. 教育经历时间线（竖线 + 圆点）
+       ========================================================= */
+    /* 三栏：年份胶囊 | 圆点 | 卡片；竖线沿圆点列贯穿 */
+    .timeline {
+      position: relative;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 121px;
+      top: 10px;
+      bottom: 10px;
+      width: 2px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, var(--primary), #DBEAFE);
+    }
+    .tl-item {
+      position: relative;
+      display: grid;
+      grid-template-columns: 96px 20px minmax(0, 1fr);
+      column-gap: 16px;
+      align-items: start;
+      margin-bottom: 24px;
+    }
+    .tl-item:last-child { margin-bottom: 0; }
+    /* 圆点 */
+    .tl-item::before {
+      content: "";
+      position: absolute;
+      left: 115px;
+      top: 24px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff;
+      border: 3px solid var(--primary);
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, .12);
+    }
+    /* 圆点左侧、竖线旁的年份胶囊 */
+    .tl-year {
+      justify-self: end;
+      margin-top: 20px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface-neutral);
+      color: #475569;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.6;
+      white-space: nowrap;
+    }
+    .tl-card { grid-column: 3; padding: 22px 24px; }
+    .tl-card h3 { font-size: 18px; }
+    .tl-meta { margin-top: 4px; font-size: 14px; color: var(--muted); }
+    .tl-desc { margin-top: 10px; font-size: 15px; color: #374151; }
+
+    /* =========================================================
+       7. 技能展示（进度条）
+       ========================================================= */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    .skill-list { display: grid; gap: 18px; }
+    .skill { padding: 20px 22px; }
+    .skill-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .skill-name { font-size: 16px; font-weight: 600; }
+    .skill-meta { font-size: 13px; color: var(--muted); white-space: nowrap; }
+
+    .bar {
+      height: 8px;
+      border-radius: 999px;
+      background: #E9EEF6;
+      overflow: hidden;
+    }
+    /* 进度条宽度由每个 .skill 上的 --w 控制，滚动进入视口后动画展开 */
+    .bar-fill {
+      height: 100%;
+      width: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #60A5FA, var(--primary));
+      transition: width 1.1s cubic-bezier(.22, 1, .36, 1);
+    }
+    .skill.revealed .bar-fill { width: var(--w); }
+
+    .know-card { padding: 26px; }
+    .know-card h3 { font-size: 16px; margin-bottom: 8px; }
+    .know-desc { font-size: 14px; color: var(--muted); margin-bottom: 18px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 10px; }
+    .tag {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--surface-neutral);
+      border: 1px solid transparent;
+      font-size: 14px;
+      color: #475569;
+      transition: color .2s ease, border-color .2s ease, background .2s ease;
+    }
+    .tag:hover {
+      color: var(--primary-dark);
+      border-color: var(--primary);
+      background: #E9EEF6;
+    }
+
+    /* =========================================================
+       8. 项目作品
+       ========================================================= */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 420px);
+      gap: 24px;
+    }
+    /* 项目卡：预览图贴住卡片顶部，文字内容在下方 */
+    .project {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    /* 16:9 的 CSS 预览占位；若替换为真实截图，object-fit 保证不变形 */
+    .project-preview {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: linear-gradient(135deg, #F8FAFC, #EDF1F7);
+      color: #94A3B8;
+      font-size: 13px;
+      letter-spacing: 2px;
+      object-fit: cover;
+    }
+    .project-body {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 10px;
+      padding: 20px 24px 24px;
+    }
+    .project-badge {
+      align-self: flex-start;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface-neutral);
+      color: #475569;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .project h3 { font-size: 17px; line-height: 1.4; }
+    .project-time { font-size: 13px; color: var(--muted); }
+    .project-desc { font-size: 14.5px; color: #4B5563; }
+    .tech-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tech {
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--surface-neutral);
+      color: #475569;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .project-link {
+      margin-top: auto;
+      padding-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--primary);
+      transition: gap .2s ease, color .2s ease;
+    }
+    .project-link:hover { gap: 10px; color: var(--primary-dark); }
+
+    /* =========================================================
+       9. 兴趣爱好
+       ========================================================= */
+    .hobbies-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .hobby { padding: 28px; }
+    /* 三张兴趣卡：极浅的蓝 / 青 / 琥珀底色 */
+    .hobby--blue { background: #F3F8FF; }
+    .hobby--cyan { background: #F0FAFB; }
+    .hobby--amber { background: #FFFAF0; }
+    .hobby-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      margin-bottom: 16px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #475569;
+      background: var(--surface-neutral);
+    }
+    .hobby h3 { font-size: 16px; margin-bottom: 6px; }
+    .hobby p { font-size: 14.5px; color: var(--muted); }
+
+    /* =========================================================
+       10. 学习路径与计划
+       ========================================================= */
+    .learning-grid {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    /* 竖向学习路径 */
+    .path { position: relative; padding-left: 34px; }
+    .path::before {
+      content: "";
+      position: absolute;
+      left: 9px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, var(--primary), #DBEAFE);
+    }
+    .path-item {
+      position: relative;
+      margin-bottom: 16px;
+    }
+    .path-item:last-child { margin-bottom: 0; }
+    .path-item::before {
+      content: "";
+      position: absolute;
+      left: -31px;
+      top: 24px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, .14);
+    }
+    .path-card { padding: 20px 24px; }
+    .path-stage {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .5px;
+      color: var(--primary);
+    }
+    .path-card h3 { font-size: 16px; margin: 2px 0 6px; }
+    .path-card p { font-size: 14px; color: var(--muted); }
+    .path-card .tech-list { margin-top: 10px; }
+
+    /* 学习计划勾选清单 */
+    .check-card { padding: 26px; }
+    .check-card h3 { font-size: 16px; margin-bottom: 4px; }
+    .check-list { display: grid; gap: 14px; margin-top: 18px; }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 15px;
+    }
+    .check-box {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1.5px solid #CBD5E1;
+      background: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      color: #fff;
+    }
+    .check-item.done .check-box {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+    .check-item.done .check-text { color: var(--muted); }
+
+    /* =========================================================
+       11. 联系方式 + 页脚
+       ========================================================= */
+    /* 外层：无边框浅灰容器；内层三张白色卡片 */
+    .contact-card {
+      padding: 28px;
+      background: var(--surface-neutral);
+      border-radius: var(--radius);
+    }
+    .contact-links {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .contact-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 18px;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, .06);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .contact-link:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(59, 130, 246, .14);
+    }
+    .contact-icon {
+      flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: var(--surface-neutral);
+      color: #475569;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .contact-text { display: flex; flex-direction: column; min-width: 0; }
+    .contact-label { font-size: 13px; color: var(--muted); }
+    .contact-value {
+      font-size: 14.5px;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .contact-tip { margin-top: 18px; font-size: 13.5px; color: var(--muted); }
+
+    .footer {
+      padding: 28px 0;
+      border-top: 1px solid var(--border);
+      background: #fff;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    /* =========================================================
+       12. 响应式：<768px 自动单栏
+       ========================================================= */
+    @media (max-width: 960px) {
+      .about-grid,
+      .skills-grid,
+      .learning-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      :root { --nav-h: 56px; }
+
+      section { padding: 64px 0; }
+      .section--compact { padding: 52px 0; }
+      .section-head { margin-bottom: 28px; }
+      .section-head h2 { font-size: 22px; }
+
+      .nav-inner { padding: 0 16px; gap: 8px; }
+      .logo { font-size: 16px; }
+      /* 导航横向滑动时，右缘渐隐提示还有内容 */
+      .nav-links {
+        padding-right: 20px;
+        -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
+        mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
+      }
+      .nav-links a { padding: 6px 10px; font-size: 13.5px; }
+      .nav-links a::after { left: 10px; right: 10px; bottom: 2px; }
+
+      /* 手机端首屏回到居中单栏，头像在上 */
+      .hero { padding: calc(var(--nav-h) + 56px) 0 64px; }
+      .hero-inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 20px;
+      }
+      .hero-visual { order: -1; }
+      .hero-text { width: 100%; align-items: center; gap: 12px; }
+      .hero .identity { font-size: 15px; }
+      .hero .tagline { max-width: 100%; font-size: 16px; }
+      .avatar { width: 120px; height: 120px; font-size: 44px; }
+      .hero-actions { justify-content: center; width: 100%; }
+      .hero-actions .btn { flex: 1 1 auto; }
+
+      .projects-grid,
+      .hobbies-grid,
+      .contact-links { grid-template-columns: 1fr; }
+
+      /* 时间线单列：年份胶囊移到卡片上方 */
+      .timeline { max-width: none; }
+      .timeline::before { left: 7px; top: 6px; bottom: 6px; }
+      .tl-item {
+        display: block;
+        padding-left: 30px;
+        margin-bottom: 20px;
+      }
+      .tl-item::before { left: 2px; top: 7px; width: 12px; height: 12px; }
+      .tl-year { display: inline-block; margin: 0 0 8px; }
+
+      .contact-card { padding: 18px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- =========================================================
+       导航栏：左侧姓名，右侧锚点，滚动时自动高亮当前区块
+       ========================================================= -->
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="logo" href="#home">袁熙</a>
+      <nav class="nav-links" aria-label="页面导航">
+        <a href="#about">关于</a>
+        <a href="#education">教育</a>
+        <a href="#skills">技能</a>
+        <a href="#projects">项目</a>
+        <a href="#hobbies">兴趣</a>
+        <a href="#contact">联系</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       1. 首屏：头像 / 姓名 / 身份 / 一句话简介 / 两个按钮
+       ========================================================= -->
+  <section class="hero" id="home">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <!-- 【在此替换】姓名 -->
+        <h1>袁熙</h1>
+
+        <!-- 【在此替换】身份 -->
+        <p class="identity">计算机科学与技术专业 | 2026级本科生</p>
+
+        <!-- 【在此替换】当前方向与目标 -->
+        <p class="hero-meta">当前方向：Web 开发 · 目标：做出能上线的项目</p>
+
+        <!-- 【在此替换】一句话简介 -->
+        <p class="tagline">从命令行和 Git 起步，一步步把想法做成能跑起来的项目。</p>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#education">查看教育经历</a>
+          <a class="btn btn-ghost" href="#contact">联系方式</a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <!-- 【在此替换】头像占位。图片就绪后，把下面这个 div 换成：
+             <img class="avatar" src="./images/avatar.png" alt="袁熙的头像" /> -->
+        <div class="avatar" aria-label="头像占位">袁</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       2. 关于我：自我介绍 + 学习感悟 + 学校 / 专业 / 年级
+       ========================================================= -->
+  <section id="about" class="section section--soft">
+    <div class="container">
+      <div class="section-head">
+        <h2>关于我</h2>
+        <p>一个从基础起步、正在把学习变成作品的人</p>
+      </div>
+
+      <div class="about-grid">
+        <div class="about-text">
+          <!-- 【在此替换】自我介绍正文 -->
+          <p>
+            你好，我是袁熙，四川传媒学院计算机科学与技术专业 2026 级本科生。
+            我的学习路径从最基础的操作开始：认识命令行、用 Markdown 记录，
+            再把代码交给 Git 管理。
+          </p>
+          <p>
+            目前我把重心放在 Web 开发方向，正在补齐前端基础，
+            并计划用一个个小项目把知识串起来。比起一次学很多，
+            我更相信持续动手、不断迭代。
+          </p>
+
+          <!-- 学习感悟：保留香农公式 -->
+          <div class="quote">
+            <p>就像信息论之父香农的公式</p>
+            <span class="formula">H = −∑<sub>i=1</sub><sup>n</sup> p<sub>i</sub> log<sub>2</sub> p<sub>i</sub></span>
+            <p>告诉我们的——信息量取决于不确定性。学习就是不断减少未知的过程。</p>
+          </div>
+        </div>
+
+        <!-- 【在此替换】基本信息 -->
+        <div class="card info-card">
+          <div class="info-row"><span class="k">学校</span><span class="v">四川传媒学院</span></div>
+          <div class="info-row"><span class="k">专业</span><span class="v">计算机科学与技术</span></div>
+          <div class="info-row"><span class="k">年级</span><span class="v">2026 级本科生</span></div>
+          <!-- 只突出当前方向，已去掉划掉的游戏开发 / UI 设计 -->
+          <div class="direction">当前方向：Web 开发</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       3. 教育经历：竖线 + 圆点时间线
+       ========================================================= -->
+  <section id="education" class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2>教育经历</h2>
+        <p>从计算机应用技术到计算机科学与技术</p>
+      </div>
+
+      <div class="timeline">
+        <!-- 【在此替换】教育经历 1 -->
+        <div class="tl-item">
+          <span class="tl-year">2026—2028</span>
+          <div class="card tl-card">
+            <h3>四川传媒学院</h3>
+            <p class="tl-meta">计算机科学与技术 · 本科 · 2026 — 2028</p>
+            <p class="tl-desc">
+              系统学习计算机科学与技术核心课程，明确 Web 开发方向，
+              用课程练习和小项目持续积累经验。
+            </p>
+          </div>
+        </div>
+
+        <!-- 【在此替换】教育经历 2 -->
+        <div class="tl-item">
+          <span class="tl-year">2023—2026</span>
+          <div class="card tl-card">
+            <h3>成都农业科技职业学校</h3>
+            <p class="tl-meta">计算机应用技术 · 2023 — 2026</p>
+            <p class="tl-desc">
+              从计算机基础与常用软件起步，第一次接触命令行、Markdown
+              等开发工具，逐步建立起自己的学习节奏。
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       4. 技能展示：进度条 + 文字说明 + 了解的技术
+       ========================================================= -->
+  <section id="skills" class="section section--soft">
+    <div class="container">
+      <div class="section-head">
+        <h2>技能展示</h2>
+        <p>如实记录当前掌握程度，持续更新</p>
+      </div>
+
+      <div class="skills-grid">
+        <div class="skill-list">
+          <!-- 【在此替换】技能进度：修改 style 里的 --w 即可调整进度条长度 -->
+          <div class="card skill" style="--w: 40%;">
+            <div class="skill-top">
+              <span class="skill-name">命令行</span>
+              <span class="skill-meta">学习 3 周</span>
+            </div>
+            <div class="bar"><div class="bar-fill"></div></div>
+          </div>
+
+          <div class="card skill" style="--w: 40%;">
+            <div class="skill-top">
+              <span class="skill-name">Markdown</span>
+              <span class="skill-meta">学习 1 周</span>
+            </div>
+            <div class="bar"><div class="bar-fill"></div></div>
+          </div>
+
+          <!-- Git：已掌握基础工作流 -->
+          <div class="card skill" style="--w: 50%;">
+            <div class="skill-top">
+              <span class="skill-name">Git</span>
+              <span class="skill-meta">已掌握基础工作流</span>
+            </div>
+            <div class="bar"><div class="bar-fill"></div></div>
+          </div>
+        </div>
+
+        <!-- 【在此替换】了解的技术 -->
+        <div class="card know-card">
+          <h3>了解</h3>
+          <p class="know-desc">接触过以下课程内容，具备基础概念认知，仍在继续深入。</p>
+          <div class="tags">
+            <span class="tag">Python 基础</span>
+            <span class="tag">Java 程序设计</span>
+            <span class="tag">计算机网络技术</span>
+            <span class="tag">大数据可视化处理</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       5. 项目作品：个人主页项目卡
+       ========================================================= -->
+  <section id="projects" class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2>项目作品</h2>
+        <p>记录做过的项目，后续会持续补充</p>
+      </div>
+
+      <div class="projects-grid">
+        <!-- 【在此替换】项目卡片 -->
+        <article class="card project">
+          <!-- 【在此替换】项目预览：真实截图就绪后，把下面这个 div 换成
+               <img class="project-preview" src="./images/project-homepage.png" alt="个人主页截图" /> -->
+          <div class="project-preview">项目预览</div>
+
+          <div class="project-body">
+            <span class="project-badge">进行中</span>
+            <h3>个人主页</h3>
+            <p class="project-time">2026 · 进行中</p>
+            <p class="project-desc">
+              用 HTML、CSS 和少量 JavaScript 手写的单页个人网站，
+              练习布局、配色与响应式设计。
+            </p>
+            <div class="tech-list">
+              <span class="tech">HTML</span>
+              <span class="tech">CSS</span>
+              <span class="tech">JavaScript</span>
+            </div>
+            <a class="project-link" href="#">查看项目 →</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       6. 兴趣爱好：三张小卡片
+       ========================================================= -->
+  <section id="hobbies" class="section section--soft section--compact">
+    <div class="container">
+      <div class="section-head">
+        <h2>兴趣爱好</h2>
+        <p>代码之外，也在认真生活</p>
+      </div>
+
+      <div class="hobbies-grid">
+        <!-- 【在此替换】兴趣 1 -->
+        <div class="card hobby hobby--blue">
+          <div class="hobby-icon">读</div>
+          <h3>阅读</h3>
+          <p>喜欢在书里看别人的经验与想象，也常把读到的内容记成笔记。</p>
+        </div>
+
+        <!-- 【在此替换】兴趣 2 -->
+        <div class="card hobby hobby--cyan">
+          <div class="hobby-icon">乐</div>
+          <h3>音乐</h3>
+          <p>写代码时的背景音，也是放松和调整状态最直接的方式。</p>
+        </div>
+
+        <!-- 【在此替换】兴趣 3 -->
+        <div class="card hobby hobby--amber">
+          <div class="hobby-icon">游</div>
+          <h3>游戏</h3>
+          <p>喜欢体验不同的玩法设计，也会顺手想想它背后的交互逻辑。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       7. 学习路径（竖向时间线）+ 学习计划（勾选清单）
+       ========================================================= -->
+  <section id="learning" class="section section--compact">
+    <div class="container">
+      <div class="section-head">
+        <h2>学习路径与计划</h2>
+        <p>把长期目标拆成一步步可以完成的小阶段</p>
+      </div>
+
+      <div class="learning-grid">
+        <!-- 学习路径：由 mermaid 流程图改写成的竖向时间线 -->
+        <div class="path">
+          <!-- 【在此替换】阶段 1 -->
+          <div class="path-item">
+            <div class="card path-card">
+              <span class="path-stage">大一上</span>
+              <h3>开发工具</h3>
+              <p>搭建开发环境，熟悉命令行与 Markdown，开始用 Git 管理代码。</p>
+            </div>
+          </div>
+
+          <!-- 【在此替换】阶段 2 -->
+          <div class="path-item">
+            <div class="card path-card">
+              <span class="path-stage">大一下</span>
+              <h3>Web 前端</h3>
+              <p>学习 HTML、CSS 与 JavaScript，从静态页面做到可交互页面。</p>
+            </div>
+          </div>
+
+          <!-- 【在此替换】阶段 3 -->
+          <div class="path-item">
+            <div class="card path-card">
+              <span class="path-stage">大二上</span>
+              <h3>数据结构 / 数据库</h3>
+              <p>补齐计算机基础，理解数据如何组织、存储与高效查询。</p>
+            </div>
+          </div>
+
+          <!-- 【在此替换】阶段 4 -->
+          <div class="path-item">
+            <div class="card path-card">
+              <span class="path-stage">大二下</span>
+              <h3>项目实战</h3>
+              <p>把学到的前后端知识组合起来，完整做出一两个可以上线的项目。</p>
+            </div>
+          </div>
+
+          <!-- 【在此替换】阶段 5 -->
+          <div class="path-item">
+            <div class="card path-card">
+              <span class="path-stage">大三</span>
+              <h3>选择方向</h3>
+              <p>结合项目体验确定主攻方向，继续深入。</p>
+              <div class="tech-list">
+                <span class="tech">前端深入</span>
+                <span class="tech">后端开发</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 学习计划：已完成的打勾，未完成的留空 -->
+        <div class="card check-card">
+          <h3>学习计划</h3>
+          <ul class="check-list">
+            <li class="check-item done"><span class="check-box">✓</span><span class="check-text">搭建开发环境</span></li>
+            <li class="check-item done"><span class="check-box">✓</span><span class="check-text">命令行基础</span></li>
+            <li class="check-item done"><span class="check-box">✓</span><span class="check-text">学习 Markdown</span></li>
+            <li class="check-item done"><span class="check-box">✓</span><span class="check-text">Git 版本控制</span></li>
+            <li class="check-item done"><span class="check-box">✓</span><span class="check-text">制作个人网站</span></li>
+            <li class="check-item"><span class="check-box"></span><span class="check-text">部署网站</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       8. 底部联系方式
+       ========================================================= -->
+  <section id="contact" class="section section--soft">
+    <div class="container">
+      <div class="section-head">
+        <h2>联系方式</h2>
+        <p>欢迎交流学习经验或项目想法</p>
+      </div>
+
+      <!-- 外层浅灰容器，内层三张白色卡片 -->
+      <div class="contact-card">
+        <div class="contact-links">
+          <!-- 【在此替换】把 href 换成 mailto:你的邮箱，文字换成真实邮箱 -->
+          <a class="contact-link" href="#">
+            <span class="contact-icon">@</span>
+            <span class="contact-text">
+              <span class="contact-label">邮箱</span>
+              <span class="contact-value">yuanxii1@163.com</span>
+            </span>
+          </a>
+
+          <!-- 【在此替换】把 href 换成你的 GitHub 主页，文字换成用户名 -->
+          <a class="contact-link" href="#">
+            <span class="contact-icon">GH</span>
+            <span class="contact-text">
+              <span class="contact-label">GitHub</span>
+              <span class="contact-value">github.com/Xii-y</span>
+            </span>
+          </a>
+
+          <!-- 【在此替换】把 href 换成你的 Gitee 主页，文字换成用户名 -->
+          <a class="contact-link" href="#">
+            <span class="contact-icon">G</span>
+            <span class="contact-text">
+              <span class="contact-label">Gitee</span>
+              <span class="contact-value">gitee.com/yourname(无)</span>
+            </span>
+          </a>
+        </div>
+        <p class="contact-tip">以上链接均为占位，整理好账号后会替换成真实地址。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 页脚版权 -->
+  <footer class="footer">
+    <div class="container">
+      <p>© 2026 袁熙 </p>
+    </div>
+  </footer>
+
+  <script>
+    /* =========================================================
+       JS 1：顶部导航高亮
+       滚动时找出当前所在区块，给对应锚点加 .active
+       ========================================================= */
+    (function initScrollSpy() {
+      var navList = document.querySelector('.nav-links');
+      var navLinks = Array.prototype.slice.call(
+        document.querySelectorAll('.nav-links a')
+      );
+      var sections = navLinks
+        .map(function (a) {
+          return document.querySelector(a.getAttribute('href'));
+        })
+        .filter(Boolean);
+      var lastActiveLink = null;
+
+      function updateActive() {
+        var offset = window.scrollY + 120; // 提前一点判断，体验更自然
+        var currentId = null;
+
+        sections.forEach(function (section) {
+          if (section.offsetTop <= offset) currentId = section.id;
+        });
+
+        // 滚动到页面底部时，强制高亮「联系」
+        if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 40) {
+          currentId = 'contact';
+        }
+
+        var activeLink = null;
+        navLinks.forEach(function (a) {
+          var isActive = a.getAttribute('href') === '#' + currentId;
+          a.classList.toggle('active', isActive);
+          if (isActive) activeLink = a;
+        });
+
+        // 手机端导航可横滑：高亮项滑出可视区时，自动滚动到中间
+        if (activeLink && activeLink !== lastActiveLink) {
+          if (navList && navList.scrollWidth > navList.clientWidth + 2) {
+            activeLink.scrollIntoView({ inline: 'center', block: 'nearest' });
+          }
+          lastActiveLink = activeLink;
+        }
+      }
+
+      window.addEventListener('scroll', updateActive, { passive: true });
+      window.addEventListener('resize', updateActive);
+      updateActive();
+    })();
+
+    /* =========================================================
+       JS 2：技能进度条
+       卡片进入视口后再展开，避免打开页面时看不到动画
+       ========================================================= */
+    (function initSkillBars() {
+      var skills = document.querySelectorAll('.skill');
+      if (!('IntersectionObserver' in window)) {
+        // 旧浏览器直接显示最终进度
+        skills.forEach(function (el) { el.classList.add('revealed'); });
+        return;
+      }
+
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('revealed');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.35 });
+
+      skills.forEach(function (el) { observer.observe(el); });
+    })();
+  </script>
+
+</body>
+</html>
